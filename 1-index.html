@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz de Phrasal Verbs - 08/12/2026</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:#f0f4ff;color:#1d2433}
+header{background:#1f3a8a;color:#fff;padding:16px 20px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;font-size:13px;color:#c7d4ff}
+main{max-width:640px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.card h2{font-size:15px;margin:0 0 10px}
+.sent{font-size:17px;margin:0 0 12px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.opts button{padding:12px;font-size:16px;border:2px solid #c7d4ff;background:#f7f9ff;border-radius:10px;cursor:pointer}
+.opts button:active{transform:scale(.98)}
+input[type=text]{width:100%;padding:12px;font-size:16px;border:2px solid #c7d4ff;border-radius:10px;margin-bottom:8px}
+.go{width:100%;padding:12px;font-size:16px;border:0;border-radius:10px;background:#1f3a8a;color:#fff;cursor:pointer}
+.fb{margin-top:10px;font-size:15px;min-height:22px;font-weight:600}
+.ok{color:#16a34a}.no{color:#dc2626}
+#score{text-align:center;font-size:18px;font-weight:700;padding:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Quiz de Phrasal Verbs</h1>
+  <p>5 itens de hoje (08/12/2026) - digite a resposta ou toque numa opcao</p>
+</header>
+<main>
+  <div id="quiz"></div>
+  <div class="card"><div id="score"></div></div>
+</main>
+<script>
+// ===== ITENS DO DIA (atualizar aqui no fim de semana) =====
+var GAPS=[
+ {s:"I'll draw ___ a proposal once we agree on the price.",a:"up",opts:["up","out","in","off"]},
+ {s:"She came ___ ___ a brilliant name for the brand.",a:"up with",opts:["up with","out with","up to","in with"]},
+ {s:"I'm catching ___ ___ my Anki cards this weekend.",a:"up on",opts:["up on","up with","on with","in on"]},
+ {s:"I ran ___ an old friend at the supermarket.",a:"into",opts:["into","onto","in","over"]},
+ {s:"I haven't got ___ ___ calling him yet.",a:"round to",opts:["round to","around for","over to","round for"]}
+];
+var MEANINGS=[
+ {pt:"Redigir/preparar algo por escrito (contrato, proposta, plano)",a:"draw up"},
+ {pt:"Pensar em, criar (uma ideia, solucao, plano)",a:"come up with"},
+ {pt:"Por em dia (estudos, trabalho, noticias, sono)",a:"catch up on"},
+ {pt:"Encontrar alguem por acaso; deparar com um problema",a:"run into"},
+ {pt:"Finalmente encontrar tempo pra fazer algo adiado",a:"get round to"}
+];
+// ============================================================
+var PV=["draw up","come up with","catch up on","run into","get round to"];
+function norm(s){return s.toLowerCase().replace(/\s+/g," ").trim();}
+var qs=[];
+GAPS.forEach(function(g){qs.push({t:"Complete a frase:",q:g.s,a:g.a,opts:g.opts});});
+MEANINGS.forEach(function(m){var o=PV.filter(function(p){return p!==m.a;});
+  o.sort(function(){return Math.random()-0.5;});
+  qs.push({t:"Qual phrasal verb significa:",q:m.pt,a:m.a,opts:[m.a,o[0],o[1],o[2]].sort(function(){return Math.random()-0.5;})});});
+var total=qs.length,hits=0,done=0;
+var box=document.getElementById("quiz");
+qs.forEach(function(q,i){
+  var d=document.createElement("div");d.className="card";
+  var h=document.createElement("h2");h.textContent=(i+1)+". "+q.t;d.appendChild(h);
+  var p=document.createElement("p");p.className="sent";p.textContent=q.q;d.appendChild(p);
+  var fb=document.createElement("div");fb.className="fb";d.appendChild(fb);
+  var fin=false;
+  function mark(good,msg){if(fin)return;fin=true;done++;if(good)hits++;
+    fb.className="fb "+(good?"ok":"no");fb.textContent=msg;
+    document.getElementById("score").textContent="Pontos: "+hits+" / "+done+(done==total?" - FIM! ("+hits+"/"+total+")":"");}
+  var od=document.createElement("div");od.className="opts";
+  q.opts.forEach(function(o){var b=document.createElement("button");b.textContent=o;
+    b.onclick=function(){mark(norm(o)===norm(q.a),norm(o)===norm(q.a)?"Certo!":"Errado - resposta: "+q.a);};
+    od.appendChild(b);});
+  d.appendChild(od);
+  var inp=document.createElement("input");inp.type="text";inp.placeholder="...ou digite a resposta";d.appendChild(inp);
+  var go=document.createElement("button");go.className="go";go.textContent="Responder";
+  go.onclick=function(){var v=norm(inp.value);if(!v)return;
+    mark(v===norm(q.a),v===norm(q.a)?"Certo!":"Errado - resposta: "+q.a);};
+  d.appendChild(go);
+  box.appendChild(d);
+});
+</script>
+</body>
+</html>
