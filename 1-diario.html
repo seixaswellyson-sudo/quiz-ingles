@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercicio do Dia - Ingles Mestre</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:#ffffff;color:#111}
+header{background:#1d4ed8;color:#fff;padding:20px;text-align:center}
+.logo{font-size:26px;font-weight:900;letter-spacing:2px;margin:0}
+.logo span{color:#0f172a;background:#fff;padding:0 8px;border-radius:6px}
+header p{margin:6px 0 0;font-size:13px;color:#dbeafe}
+main{max-width:560px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px;margin:12px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.q{font-size:18px;margin:0 0 14px;line-height:1.4;color:#111}
+.prog{font-size:13px;color:#1d4ed8;font-weight:700;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:1fr;gap:8px}
+.opts button{padding:13px;font-size:16px;border:2px solid #bfdbfe;background:#fff;border-radius:10px;cursor:pointer;text-align:left;color:#111}
+.opts button.right{border-color:#16a34a;background:#dcfce7}
+.opts button.wrong{border-color:#dc2626;background:#fee2e2}
+.opts button:disabled{cursor:default}
+.fb{margin:12px 0 0;font-size:15px;line-height:1.4;min-height:20px}
+.fb .ok{color:#16a34a;font-weight:700}
+.fb .no{color:#dc2626;font-weight:700}
+.fb .why{color:#444;display:block;margin-top:4px}
+.next{width:100%;margin-top:12px;padding:13px;font-size:16px;border:0;border-radius:10px;background:#1d4ed8;color:#fff;cursor:pointer;display:none;font-weight:700}
+.score{text-align:center;font-size:24px;font-weight:900;margin:10px 0}
+.foot{text-align:center;font-size:12px;color:#64748b;margin-top:16px}
+</style>
+</head>
+<body>
+<header>
+  <p class="logo">INGLES <span>MESTRE</span></p>
+  <p>Exercicio do dia - nivel A2 - 12 perguntas</p>
+</header>
+<main id="app"></main>
+<script>
+// ===== QUESTOES (trocar todo dia) =====
+var QS=[
+ {q:"She ___ from London.",a:"is",opts:["are","am","be"],why:"3a pessoa do singular usa IS: she is, he is, it is."},
+ {q:"I ___ TV yesterday night.",a:"watched",opts:["watch","watching","watches"],why:"Passado simples: verbo + -ed (watch -> watched)."},
+ {q:"___ is your name?",a:"What",opts:["Who","Where","When"],why:"WHAT pra nomes e coisas. Who = quem, Where = onde, When = quando."},
+ {q:"There ___ two cats in the garden.",a:"are",opts:["is","be","am"],why:"Plural leva ARE: two cats are."},
+ {q:"I usually get up ___ 7 o'clock.",a:"at",opts:["in","on","by"],why:"AT + horario: at 7 o'clock, at noon."},
+ {q:"My birthday is ___ September.",a:"in",opts:["on","at","by"],why:"IN + mes: in September, in July."},
+ {q:"He ___ like coffee.",a:"doesn't",opts:["don't","isn't","not"],why:"3a pessoa: doesn't + verbo base (sem 's')."},
+ {q:"___ you speak English?",a:"Do",opts:["Does","Is","Are"],why:"Pergunta no presente simples com YOU: Do you...?"},
+ {q:"I don't have ___ money today.",a:"any",opts:["some","no","not"],why:"ANY em frases negativas: I don't have any money."},
+ {q:"This book is ___ than that one.",a:"better",opts:["gooder","more good","best"],why:"GOOD tem comparativo irregular: better."},
+ {q:"She is ___ than her brother.",a:"taller",opts:["tall","tallest","more tall"],why:"Adjetivo curto no comparativo leva -ER: tall -> taller."},
+ {q:"We live ___ Brazil.",a:"in",opts:["on","at","from"],why:"IN + pais: in Brazil, in England."}
+];
+// =====================================
+var app=document.getElementById("app");
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+var qs=shuffle(QS.slice());
+var i=0,hits=0;
+function step(){
+  if(i>=qs.length){
+    // FUTURO: aqui entra o formulario nome+email pra liberar o e-book gratis
+    // ("como aprender ingles sozinho"). Estrutura pronta: trocar o bloco abaixo
+    // por um form com 2 campos + botao que mostra o score depois do envio.
+    app.innerHTML="<div class='card'><div class='score'>"+hits+" / "+qs.length+"</div>"+
+      "<p style='text-align:center'>"+(hits==qs.length?"Perfeito! Parabens!":(hits>=9?"Muito bem! Quase la.":(hits>=6?"Bom treino! Tenta de novo amanha.":"Treina mais um pouco e tenta de novo!")))+"</p>"+
+      "<button class='next' style='display:block' id='again'>Refazer</button>"+
+      "<p class='foot'>@inglesmestre1 - todo dia um exercicio novo</p></div>";
+    document.getElementById("again").onclick=function(){qs=shuffle(QS.slice());i=0;hits=0;step();};
+    return;
+  }
+  var q=qs[i];
+  app.innerHTML="<div class='card'><div class='prog'>Pergunta "+(i+1)+" de "+qs.length+"</div>"+
+    "<p class='q'>"+q.q+"</p><div class='opts' id='opts'></div>"+
+    "<div class='fb' id='fb'></div>"+
+    "<button class='next' id='next'>Proxima</button></div>";
+  var opts=shuffle([q.a].concat(q.opts));
+  var od=document.getElementById("opts");
+  opts.forEach(function(o){
+    var b=document.createElement("button");b.textContent=o;
+    b.onclick=function(){
+      var bs=od.querySelectorAll("button");
+      for(var k=0;k<bs.length;k++){bs[k].disabled=true;if(bs[k].textContent===q.a)bs[k].className="right";}
+      var fb=document.getElementById("fb");
+      if(o===q.a){hits++;fb.innerHTML="<span class='ok'>Certo!</span><span class='why'>"+q.why+"</span>";}
+      else{b.className="wrong";fb.innerHTML="<span class='no'>Errado. Resposta: "+q.a+"</span><span class='why'>"+q.why+"</span>";}
+      document.getElementById("next").style.display="block";
+    };
+    od.appendChild(b);
+  });
+  document.getElementById("next").onclick=function(){i++;step();};
+}
+step();
+</script>
+</body>
+</html>
