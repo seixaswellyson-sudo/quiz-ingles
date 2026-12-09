@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel Inglês Mestre</title>
+<script src="data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:#f0f4ff;color:#1d2433}
+header{background:#1f3a8a;color:#fff;padding:16px 20px;cursor:pointer;position:relative}
+.sndbtn{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer}
+.sndbtn:active{background:rgba(255,255,255,.3)}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;font-size:13px;color:#c7d4ff}
+main{max-width:560px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.mod{cursor:pointer;display:flex;align-items:center;gap:12px}
+.mod:active{transform:scale(.99)}
+.mod .ic{font-size:26px}
+.mod h2{margin:0;font-size:17px}
+.mod p{margin:2px 0 0;font-size:13px;color:#666}
+.sub{cursor:pointer}
+.sub:hover{border:2px solid #1f3a8a}
+.q{font-size:17px;margin:0 0 14px;line-height:1.45}
+.prog{font-size:13px;color:#1f3a8a;font-weight:700;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:1fr;gap:8px}
+.opts button{padding:13px;font-size:15px;border:2px solid #c7d4ff;background:#f7f9ff;border-radius:10px;cursor:pointer;text-align:left}
+.opts button.right{border-color:#16a34a;background:#dcfce7}
+.opts button.wrong{border-color:#dc2626;background:#fee2e2}
+.opts button:disabled{cursor:default}
+.fb{margin:12px 0 0;font-size:14px;line-height:1.45;min-height:20px}
+.fb .ok{color:#16a34a;font-weight:700}
+.fb .no{color:#dc2626;font-weight:700}
+.fb .why{color:#444;display:block;margin-top:4px}
+.btn{width:100%;margin-top:12px;padding:13px;font-size:16px;border:0;border-radius:10px;background:#1f3a8a;color:#fff;cursor:pointer;font-weight:700}
+.btn2{background:#64748b}
+.half{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.flipback{background:#f0f4ff;border-radius:10px;padding:14px 16px;font-size:15px;line-height:1.5;display:none;margin-top:10px;border-left:4px solid #1f3a8a}
+.flash{background:linear-gradient(160deg,#eef3ff,#ffffff);border:1px solid #c7d4ff;border-radius:14px;padding:22px 18px;margin:6px 0 4px;min-height:110px;display:flex;flex-direction:column;justify-content:center}
+.flabel{font-size:11px;font-weight:800;letter-spacing:.12em;color:#64748b;margin-bottom:8px}
+.flipback .flabel{color:#1f3a8a}
+.ffront{font-size:20px;font-weight:700;line-height:1.45;text-align:center;margin:0;color:#1d2433}
+.fback-head{font-size:17px;font-weight:700;color:#1f3a8a;margin:0 0 6px}
+.fback-rest{font-size:15px;line-height:1.6;color:#333;margin:0}
+.fback-rest em{color:#666}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tiles button{padding:10px 14px;font-size:15px;border:2px solid #c7d4ff;background:#fff;border-radius:8px;cursor:pointer}
+.built{min-height:48px;border:2px dashed #c7d4ff;border-radius:10px;padding:10px;font-size:16px;margin-bottom:6px;line-height:1.6}
+.built span{cursor:pointer;background:#e0e9ff;border-radius:6px;padding:2px 8px;margin-right:6px;display:inline-block;margin-bottom:6px}
+.score{text-align:center;font-size:22px;font-weight:700;margin:10px 0}
+.backlink{font-size:13px;color:#1f3a8a;cursor:pointer;margin-bottom:8px;display:inline-block}
+body{background:#000!important;color:#fff!important}
+header{background:#000!important;border-bottom:2px solid #1d4ed8}
+header p{color:#9db4ff!important}
+.card{background:#1d4ed8!important;color:#fff!important;box-shadow:none!important}
+.mod p,.prog,.fb .why,.q{color:#fff!important}
+.mod p{opacity:.85}
+.backlink{color:#7aa2ff!important}
+.opts button{background:#fff!important;color:#0b1b4d!important;border-color:#fff!important;font-weight:600}
+.opts button.right{background:#bbf7d0!important;border-color:#16a34a!important}
+.opts button.wrong{background:#fecaca!important;border-color:#dc2626!important}
+.fb .ok{color:#86efac!important}.fb .no{color:#fecaca!important}
+.btn{background:#fff!important;color:#1d4ed8!important}
+.btn2{background:#0b1b4d!important;color:#fff!important}
+.flash{background:#1e40af!important;border:0!important}
+.flabel,.flipback .flabel{color:#bfd0ff!important}
+.ffront{color:#fff!important}
+.flipback{background:#1e3a8a!important;border-left:4px solid #fff!important;color:#fff!important}
+.flipback p{margin:0 0 10px}
+.l1{font-size:22px;font-weight:800;color:#fff}
+.l2{font-size:16px;color:#e0e8ff}
+.l3{font-size:16px;color:#fde047;font-style:italic}
+.l4{font-size:15px;color:#bbf7d0;border-top:1px solid #3b5fc9;padding-top:8px}
+.score{color:#fff}
+.built,.tiles button{background:#fff;color:#0b1b4d}
+.built span{background:#dbe5ff;color:#0b1b4d}
+.sub:hover{border:2px solid #fff!important}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:14px;z-index:99}
+.pop{background:#1d4ed8;color:#fff;border-radius:16px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:18px;border:2px solid #fff}
+.pop h3{margin:0 0 10px;font-size:18px}
+.pop .sec{background:#1e3a8a;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:15px;line-height:1.5}
+.pop .sec b{display:block;font-size:11px;letter-spacing:.1em;color:#bfd0ff;margin-bottom:3px}
+.pop .bad{border-left:4px solid #fca5a5}.pop .good{border-left:4px solid #86efac}
+.pop .ex{color:#bbf7d0}.pop .exb{color:#fecaca;text-decoration:line-through}
+.pop button{width:100%;margin-top:10px;padding:13px;font-size:16px;font-weight:700;border:0;border-radius:10px;background:#fff;color:#1d4ed8;cursor:pointer}
+#splash{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:200;transition:opacity .5s}
+.sp-in{text-align:center;animation:spin 1.6s ease-out}
+.sp-logo{font-size:44px;font-weight:900;letter-spacing:.08em;color:#fff;line-height:1.05;border:3px solid #1d4ed8;padding:18px 26px;border-radius:14px;background:#1d4ed8;animation:pulse 1.6s ease-in-out}
+.sp-sub{color:#9db4ff;margin-top:12px;letter-spacing:.2em;font-size:13px;text-transform:uppercase}
+@keyframes spin{0%{opacity:0;transform:scale(.6) rotate(-6deg)}60%{opacity:1;transform:scale(1.06) rotate(0)}100%{transform:scale(1)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 rgba(29,78,216,0)}50%{box-shadow:0 0 40px rgba(29,78,216,.9)}}
+</style>
+</head>
+<body>
+<header onclick="home()">
+  <h1 style='margin-top:30px'>Painel Inglês Mestre</h1>
+  <p>Toque no titulo pra voltar ao inicio</p>
+  <button class="sndbtn" id="menubtn" style="left:14px;right:auto;top:14px" onclick="event.stopPropagation();openMenu()">☰ Menu</button>
+  <button class="sndbtn" id="sndbtn" onclick="event.stopPropagation();toggleSound()"></button>
+</header>
+<main id="app"></main>
+<script>
+// ============ CONTEUDO FIXO ============
+var C2=[
+ {q:"Algo que existe em todo lugar",a:"ubiquitous",full:"ubiquitous - present everywhere. 'Smartphones are ubiquitous nowadays.'"},
+ {q:"Muito cuidadoso com detalhes, perfeccionista",a:"meticulous",full:"meticulous - very careful about details. 'She keeps meticulous records.'"},
+ {q:"Descoberta feliz por acaso",a:"serendipity",full:"serendipity - a happy accidental discovery. 'Meeting him was pure serendipity.'"},
+ {q:"Que se expressa muito bem, com palavras bonitas",a:"eloquent",full:"eloquent - fluent and persuasive in speech. 'An eloquent speech.'"},
+ {q:"Que se recupera rapido de dificuldades",a:"resilient",full:"resilient - able to recover quickly. 'Children are remarkably resilient.'"},
+ {q:"Pratico, focado no que funciona",a:"pragmatic",full:"pragmatic - practical rather than idealistic. 'A pragmatic approach to the problem.'"},
+ {q:"Com mais de um sentido, que gera duvida",a:"ambiguous",full:"ambiguous - having more than one meaning. 'His answer was ambiguous.'"},
+ {q:"Examinar com muito cuidado e detalhe",a:"scrutinise",full:"scrutinise (BrE) - examine very carefully. 'They scrutinised every invoice.'"},
+ {q:"Sem querer, sem intencao",a:"inadvertently",full:"inadvertently - unintentionally. 'I inadvertently deleted the file.'"},
+ {q:"O exemplo perfeito de algo",a:"quintessential",full:"quintessential - the perfect example of something. 'The quintessential British pub.'"},
+ {q:"Colocar lado a lado pra destacar o contraste",a:"juxtapose",full:"juxtapose - place side by side for contrast. 'The film juxtaposes wealth and poverty.'"},
+ {q:"Momento de revelacao, insight repentino",a:"epiphany",full:"epiphany - a sudden realisation. 'I had an epiphany about my career.'"}
+];
+var QUIZZES={
+ phrasal:{name:"Phrasal Verbs",items:[
+  {q:"I'll draw ___ a proposal once we agree on the price.",a:"up",opts:["out","off","in"],why:"draw up = redigir/preparar um documento."},
+  {q:"She came ___ ___ a brilliant name for the brand.",a:"up with",opts:["out with","up to","in with"],why:"come up with = pensar em, criar uma ideia."},
+  {q:"I'm catching ___ ___ my Anki cards this weekend.",a:"up on",opts:["up with","on with","in on"],why:"catch up on = por em dia o que ficou atrasado."},
+  {q:"I ran ___ an old friend at the supermarket.",a:"into",opts:["onto","over","in"],why:"run into = encontrar alguem por acaso."},
+  {q:"I haven't got ___ ___ calling him yet.",a:"round to",opts:["around for","over to","round for"],why:"get round to = finalmente achar tempo (bem britanico)."},
+  {q:"Can we sort ___ the bug on the site today?",a:"out",opts:["up","in","off"],why:"sort out = resolver ou organizar."},
+  {q:"I'll reach ___ to the client tomorrow morning.",a:"out",opts:["over","in","up"],why:"reach out (to) = entrar em contato."},
+  {q:"He didn't pick ___ on her hint at all.",a:"up",opts:["over","in","at"],why:"pick up on = perceber algo nao dito diretamente."},
+  {q:"I'll get ___ to you with the prices by Friday.",a:"back",opts:["over","round","up"],why:"get back to = responder depois."},
+  {q:"We're drumming ___ new clients for the studio.",a:"up",opts:["in","over","on"],why:"drum up = conseguir com esforco ativo."},
+  {q:"I'll follow ___ on that email tomorrow.",a:"up",opts:["over","in","through"],why:"follow up (on) = dar continuidade."}
+ ]},
+ expressoes:{name:"Expressoes",items:[
+  {q:"O que significa 'bang on'?",a:"Exatamente certo",opts:["Muito caro","Barulhento","Atrasado"],why:"bang on = na mosca. 'Your estimate was bang on.'"},
+  {q:"O que significa 'at a loose end'?",a:"Sem nada pra fazer",opts:["Sem dinheiro","Muito ocupado","Perdido na rua"],why:"at a loose end = sem planos, livre."},
+  {q:"O que significa 'run off your feet'?",a:"Extremamente ocupado",opts:["Correndo rapido","Cansado de correr","Com os pes doendo"],why:"run off your feet = atolado de trabalho (UK)."},
+  {q:"O que significa 'chuffed'?",a:"Muito contente",opts:["Irritado","Envergonhado","Com sono"],why:"chuffed = very pleased, informal britanico."},
+  {q:"O que significa 'give someone the cold shoulder'?",a:"Ignorar de proposito",opts:["Abracar","Ajudar","Cumprimentar"],why:"tratar com frieza de caso pensado."}
+ ]},
+ gramatica:{name:"Gramatica rapida",items:[
+  {q:"I ___ working on the project right now.",a:"am",opts:["have","do","did"],why:"Present continuous: I AM working."},
+  {q:"I've worked here ___ 2023.",a:"since",opts:["for","from","at"],why:"since + ponto no tempo; for + duracao."},
+  {q:"She ___ like coffee.",a:"doesn't",opts:["don't","isn't","haven't"],why:"3a pessoa: doesn't + verbo base."},
+  {q:"I'm looking forward to ___ you.",a:"meeting",opts:["meet","met","will meet"],why:"Depois de 'look forward to', verbo com -ing."},
+  {q:"My English is ___ better now.",a:"much",opts:["more","very","so"],why:"Comparativo leva 'much': much better."}
+ ]}
+};
+var EXTRA_NAMES={"modals": "Modais (might, may, could...)", "prep": "Preposicoes", "tenses": "Tempos verbais", "cond": "Condicionais e wish", "link": "Linking words", "rel": "Relative clauses", "art": "Artigos", "phr": "Phrasal Verbs (mais)"};var EXTRA_Q={"modals": [{"q": "She ___ be at home, her light is on.", "a": "must", "opts": ["might not", "can't", "shouldn't"], "why": "must = dedução forte (quase certeza)."}, {"q": "It ___ rain later, take an umbrella.", "a": "might", "opts": ["must", "shall", "would"], "why": "might = possibilidade fraca (talvez)."}, {"q": "___ I borrow your pen? (polite)", "a": "May", "opts": ["Must", "Shall", "Would"], "why": "May = pedido educado de permissão."}, {"q": "When I was a child, I ___ swim very well.", "a": "could", "opts": ["can", "might", "must"], "why": "could = habilidade no passado."}, {"q": "He ___ be the thief. He was abroad that night.", "a": "can't", "opts": ["might", "must", "may"], "why": "can't = dedução negativa forte (impossível)."}, {"q": "You ___ see a doctor. You look terrible.", "a": "should", "opts": ["might", "could have", "would"], "why": "should = conselho."}, {"q": "You ___ park here. It's forbidden.", "a": "mustn't", "opts": ["don't have to", "needn't", "shouldn't"], "why": "mustn't = proibido. don't have to = não é obrigatório."}, {"q": "You ___ wear a tie, it's optional.", "a": "don't have to", "opts": ["mustn't", "can't", "shouldn't"], "why": "don't have to = não precisa (opcional)."}, {"q": "I ___ have told her, but I forgot.", "a": "should", "opts": ["must", "can", "might"], "why": "should have + particípio = arrependimento/crítica."}, {"q": "He ___ have missed the train. He's still not here.", "a": "might", "opts": ["should", "ought", "needn't"], "why": "might have + particípio = possibilidade no passado."}, {"q": "___ you pass me the salt, please?", "a": "Could", "opts": ["Might", "Ought", "Must"], "why": "Could = pedido educado. Might para pedir é raro e muito formal."}, {"q": "Which expresses the LOWEST certainty?", "a": "It could be Tom.", "opts": ["It must be Tom.", "It can't be Tom.", "It is Tom."], "why": "could/might/may = possibilidade; must = quase certeza."}], "prep": [{"q": "I'm interested ___ photography.", "a": "in", "opts": ["on", "at", "about"], "why": "interested IN."}, {"q": "She's good ___ maths.", "a": "at", "opts": ["in", "on", "with"], "why": "good AT (habilidade)."}, {"q": "We arrived ___ the airport at 6.", "a": "at", "opts": ["in to", "to", "on"], "why": "arrive AT (lugar pequeno/ponto) e arrive IN (cidade/país)."}, {"q": "He's afraid ___ spiders.", "a": "of", "opts": ["from", "about", "for"], "why": "afraid OF."}, {"q": "I'll see you ___ Monday.", "a": "on", "opts": ["in", "at", "by"], "why": "on + dia da semana."}, {"q": "The meeting is ___ 3 pm.", "a": "at", "opts": ["on", "in", "by"], "why": "at + hora."}, {"q": "She was born ___ 1998.", "a": "in", "opts": ["on", "at", "since"], "why": "in + ano."}, {"q": "I'm responsible ___ the budget.", "a": "for", "opts": ["of", "on", "to"], "why": "responsible FOR."}, {"q": "He depends ___ his parents.", "a": "on", "opts": ["of", "in", "from"], "why": "depend ON."}, {"q": "I'm looking forward ___ the weekend.", "a": "to", "opts": ["for", "at", "on"], "why": "look forward TO + -ing/substantivo."}, {"q": "She's married ___ a doctor.", "a": "to", "opts": ["with", "by", "for"], "why": "married TO."}, {"q": "I'm worried ___ the exam.", "a": "about", "opts": ["for", "of", "at"], "why": "worried ABOUT."}, {"q": "Pay attention ___ the instructions.", "a": "to", "opts": ["at", "on", "for"], "why": "pay attention TO."}, {"q": "I've lived here ___ five years.", "a": "for", "opts": ["since", "from", "during"], "why": "for + duração; since + ponto de partida."}, {"q": "I've lived here ___ 2020.", "a": "since", "opts": ["for", "from", "in"], "why": "since + ponto no tempo."}, {"q": "He's different ___ his brother.", "a": "from", "opts": ["than", "of", "with"], "why": "different FROM (UK). \"to\" também aparece no UK."}], "tenses": [{"q": "I ___ in London since 2019.", "a": "have lived", "opts": ["live", "am living", "lived"], "why": "since + presente perfeito."}, {"q": "Look! It ___ .", "a": "is raining", "opts": ["rains", "has rained", "rained"], "why": "presente contínuo: ação acontecendo agora."}, {"q": "She ___ her keys yesterday.", "a": "lost", "opts": ["has lost", "loses", "was losing"], "why": "passado simples com \"yesterday\"."}, {"q": "By the time we arrived, the film ___ .", "a": "had started", "opts": ["started", "has started", "was starting"], "why": "past perfect: ação anterior a outra no passado."}, {"q": "I ___ TV when the phone rang.", "a": "was watching", "opts": ["watched", "have watched", "watch"], "why": "past continuous interrompido pelo past simple."}, {"q": "This time tomorrow I ___ on a beach.", "a": "will be lying", "opts": ["will lie", "lie", "have lain"], "why": "future continuous: em andamento num momento futuro."}, {"q": "I ___ him since Monday.", "a": "haven't seen", "opts": ["didn't see", "don't see", "wasn't seeing"], "why": "presente perfeito com since."}, {"q": "How long ___ you ___ English?", "a": "have / been studying", "opts": ["did / study", "are / studying", "do / study"], "why": "present perfect continuous = duração até agora."}, {"q": "She usually ___ tea, but today she's drinking coffee.", "a": "drinks", "opts": ["is drinking", "drank", "has drunk"], "why": "usually + presente simples (hábito)."}, {"q": "I ___ finish this by Friday. (promise)", "a": "will", "opts": ["am going", "have", "would"], "why": "will = promessa/decisão na hora."}, {"q": "We ___ to Paris next week. (already booked)", "a": "are going", "opts": ["go", "will go", "went"], "why": "presente contínuo para planos combinados."}, {"q": "He said he ___ tired.", "a": "was", "opts": ["is", "has been", "will be"], "why": "speech indireta: recuo de tempo (is > was)."}], "cond": [{"q": "If it rains, we ___ at home.", "a": "will stay", "opts": ["would stay", "stayed", "had stayed"], "why": "1st conditional: if + presente, will."}, {"q": "If I ___ you, I'd apologise.", "a": "were", "opts": ["am", "was being", "will be"], "why": "2nd conditional: if I were you (conselho)."}, {"q": "If she ___ harder, she would have passed.", "a": "had studied", "opts": ["studied", "studies", "would study"], "why": "3rd conditional: if + past perfect, would have + pp."}, {"q": "If I won the lottery, I ___ travel the world.", "a": "would", "opts": ["will", "had", "am going to"], "why": "2nd conditional: if + passado, would."}, {"q": "Unless you hurry, you ___ the bus.", "a": "will miss", "opts": ["would miss", "missed", "miss"], "why": "unless = if not. 1st conditional."}, {"q": "If water reaches 100°C, it ___ .", "a": "boils", "opts": ["will boil", "would boil", "boiled"], "why": "zero conditional: verdade geral, presente + presente."}, {"q": "I wish I ___ more time.", "a": "had", "opts": ["have", "would have", "will have"], "why": "wish + passado = desejo sobre o presente."}, {"q": "I wish I ___ that email. (regret)", "a": "hadn't sent", "opts": ["didn't send", "wouldn't send", "haven't sent"], "why": "wish + past perfect = arrependimento do passado."}], "link": [{"q": "He was tired; ___ , he kept working.", "a": "however", "opts": ["therefore", "because", "so"], "why": "however = contraste."}, {"q": "___ it was raining, we went out.", "a": "Although", "opts": ["Despite", "Because", "So"], "why": "although + sujeito + verbo."}, {"q": "___ the rain, we went out.", "a": "Despite", "opts": ["Although", "Because of", "However"], "why": "despite + substantivo/-ing."}, {"q": "I stayed home ___ I was ill.", "a": "because", "opts": ["despite", "however", "although"], "why": "because + oração (causa)."}, {"q": "It was late. ___ , we called a taxi.", "a": "Therefore", "opts": ["Although", "Despite", "Unless"], "why": "therefore = consequência."}, {"q": "She works hard; ___ , her sister is lazy.", "a": "whereas", "opts": ["because", "so that", "unless"], "why": "whereas = contraste entre dois fatos (UK formal)."}, {"q": "I left early ___ I could catch the train.", "a": "so that", "opts": ["despite", "however", "whereas"], "why": "so that = propósito."}, {"q": "___ being tired, he finished the report.", "a": "In spite of", "opts": ["Although", "However", "Even"], "why": "in spite of + -ing/substantivo."}], "rel": [{"q": "The man ___ lives next door is a chef.", "a": "who", "opts": ["which", "whose", "whom"], "why": "who para pessoa (sujeito)."}, {"q": "The book ___ I read was great.", "a": "which", "opts": ["who", "whose", "where"], "why": "which/that para coisa."}, {"q": "That's the woman ___ car was stolen.", "a": "whose", "opts": ["who", "which", "whom"], "why": "whose = posse."}, {"q": "This is the town ___ I grew up.", "a": "where", "opts": ["which", "who", "whose"], "why": "where para lugar."}, {"q": "The film, ___ was long, won an Oscar.", "a": "which", "opts": ["that", "who", "whom"], "why": "oração não restritiva (com vírgula) não usa that."}], "art": [{"q": "I saw ___ elephant at the zoo.", "a": "an", "opts": ["a", "the", "-"], "why": "an antes de som de vogal."}, {"q": "She plays ___ piano beautifully.", "a": "the", "opts": ["a", "an", "-"], "why": "the com instrumentos musicais."}, {"q": "___ life is short.", "a": "-", "opts": ["The", "A", "An"], "why": "sem artigo para ideias gerais."}, {"q": "He's ___ honest man.", "a": "an", "opts": ["a", "the", "-"], "why": "honest começa com som de vogal (h mudo)."}, {"q": "I go to ___ university in Blumenau.", "a": "-", "opts": ["the", "an", "a"], "why": "go to university (sem artigo) quando se fala da atividade de estudar."}], "phr": [{"q": "Please switch ___ the lights when you leave.", "a": "off", "opts": ["up", "in", "out"], "why": "switch off = desligar."}, {"q": "I can't figure ___ how to do it.", "a": "out", "opts": ["up", "off", "in"], "why": "figure out = descobrir/entender."}, {"q": "They called ___ the meeting because of the storm.", "a": "off", "opts": ["out", "up", "in"], "why": "call off = cancelar."}, {"q": "She takes ___ her mother. (looks similar)", "a": "after", "opts": ["over", "up", "on"], "why": "take after = parecer-se com (família)."}, {"q": "He turned ___ the job offer.", "a": "down", "opts": ["off", "up", "in"], "why": "turn down = recusar."}, {"q": "I'm trying to give ___ sugar.", "a": "up", "opts": ["in", "out", "off"], "why": "give up = desistir/parar de."}, {"q": "The plane took ___ at 8.", "a": "off", "opts": ["over", "out", "up"], "why": "take off = decolar."}, {"q": "We've run ___ of milk.", "a": "out", "opts": ["off", "up", "over"], "why": "run out of = ficar sem."}, {"q": "Can you look ___ my cat while I'm away?", "a": "after", "opts": ["for", "up", "into"], "why": "look after = cuidar de. look for = procurar."}, {"q": "I'm looking ___ my keys.", "a": "for", "opts": ["after", "into", "up"], "why": "look for = procurar."}, {"q": "The police are looking ___ the case.", "a": "into", "opts": ["after", "for", "out"], "why": "look into = investigar."}, {"q": "He broke ___ in the middle of the speech.", "a": "down", "opts": ["up", "off", "in"], "why": "break down = desabar/quebrar."}, {"q": "Let's put ___ the meeting until Friday.", "a": "off", "opts": ["out", "down", "away"], "why": "put off = adiar."}, {"q": "She's getting ___ with her new boss.", "a": "on", "opts": ["off", "over", "in"], "why": "get on (with) = dar-se bem."}, {"q": "I'll pick you ___ at the station.", "a": "up", "opts": ["on", "off", "in"], "why": "pick up = buscar alguém."}, {"q": "Hold ___ , I'll call you back.", "a": "on", "opts": ["off", "up", "in"], "why": "hold on = esperar um momento."}]};
+for(var _k in EXTRA_Q){QUIZZES['x_'+_k]={name:EXTRA_NAMES[_k],items:EXTRA_Q[_k]};}
+var IPA={"ubiquitous": "/juːˈbɪkwɪtəs/", "meticulous": "/məˈtɪkjʊləs/", "serendipity": "/ˌserənˈdɪpəti/", "eloquent": "/ˈeləkwənt/", "resilient": "/rɪˈzɪliənt/", "pragmatic": "/præɡˈmætɪk/", "draw up": "/drɔː ʌp/", "come up with": "/kʌm ʌp wɪð/", "catch up on": "/kætʃ ʌp ɒn/", "run into": "/rʌn ˈɪntuː/", "get round to": "/ɡet raʊnd tuː/", "sort out": "/sɔːt aʊt/", "reach out": "/riːtʃ aʊt/", "follow up": "/ˈfɒləʊ ʌp/", "get back to": "/ɡet bæk tuː/", "bang on": "/bæŋ ɒn/", "chuffed": "/tʃʌft/", "put off": "/pʊt ɒf/", "look into": "/lʊk ˈɪntuː/", "run out of": "/rʌn aʊt ɒv/", "bring up": "/brɪŋ ʌp/", "work out": "/wɜːk aʊt/", "carry on": "/ˈkæri ɒn/"};
+var RULES={"x_modals":"might/may/could = possibilidade (talvez). must = quase certeza. can't = impossivel. should = conselho. mustn't = proibido; don't have to = nao precisa. Modal + have + particípio = passado (should have, might have).","x_prep":"Preposicoes vem coladas a adjetivos e verbos (interested IN, good AT, depend ON). Memorize o par inteiro. Tempo: AT hora, ON dia, IN mes/ano. for = duracao, since = ponto de partida.","x_tenses":"Presente perfeito (have + pp) liga passado e presente (since/for/already). Passado simples = acabou e tem hora definida. Past perfect = antes de outro passado. Contínuo = acontecendo/em andamento.","x_cond":"0: if + presente, presente (fatos). 1: if + presente, will (real). 2: if + passado, would (improvavel/irreal). 3: if + past perfect, would have + pp (passado impossivel de mudar).","x_link":"however/therefore = ligam frases (com virgula). although + oracao completa; despite/in spite of + substantivo ou -ing. because + causa; so that = proposito; whereas = contraste.","x_rel":"who = pessoa, which = coisa, whose = posse, where = lugar. Com virgula (nao restritiva) nao se usa that.","x_art":"a/an = um (an antes de SOM de vogal). the = especifico/ja conhecido. Sem artigo: ideias gerais, plurais gerais, go to university/school.","x_phr":"Phrasal verb = verbo + particula, e o sentido muda com a particula (look after, look for, look into). Aprenda sempre em frase.","q-phrasal":"Phrasal verb = verbo + particula com sentido proprio. Troque a particula e o sentido muda.","q-gramatica":"Revise a regra no Grammar do menu e refaca a frase em voz alta."};
+function ruleFor(rid){if(!rid)return"";for(var k in RULES){if(rid.indexOf(k+"-")>=0||rid.indexOf(k)===2&&rid.indexOf("q-"+k)===0)return RULES[k];}if(rid.indexOf("q-x_")===0){var kk=rid.split("-")[1];return RULES[kk]||"";}return"";}
+function fillBlank(q,w){return /_{3}/.test(q)?q.replace(/(_{3}\s*)+/,w+" "):"";}
+var DET={"x_modals": {"0": {"r": "Para deduzir algo no presente com quase certeza use MUST + verbo. A luz acesa e a pista que sustenta a conclusao.", "e": "She must be at home. / He must be tired after the flight.", "w": {"might not": "expressa so uma possibilidade fraca de ela NAO estar, o oposto da logica da frase", "can't": "diria que e impossivel ela estar em casa, mas a pista (luz acesa) aponta que ela esta", "shouldn't": "e conselho/obrigacao fraca, nao dedução"}}, "1": {"r": "MIGHT/MAY/COULD indicam possibilidade fraca (talvez, 30-50%). Ideal para previsoes incertas como o tempo.", "e": "It might rain tomorrow. / She might come to the party.", "w": {"must": "seria certeza quase total, forte demais para \"later\"", "shall": "usado em ofertas/sugestoes (Shall we go?), nao para previsao", "would": "e condicional/hipotetico, nao previsao simples"}}, "2": {"r": "MAY I...? e a forma mais formal e educada de pedir permissao (escola, trabalho, atendimento).", "e": "May I come in? / May I use your phone?", "w": {"Must": "obrigacao, nao pedido", "Shall": "oferta/sugestao (Shall I help you?)", "Would": "pede ou oferece algo (Would you like...?), nao encaixa com \"I borrow\""}}, "3": {"r": "COULD no passado = habilidade geral que existia (could swim, could read). CAN e so presente.", "e": "I could run fast when I was young.", "w": {"can": "presente, mas a frase esta no passado (when I was a child)", "might": "possibilidade, nao habilidade", "must": "obrigacao/deducao"}}, "4": {"r": "CAN'T BE = deducao negativa forte (nao pode ser, e impossivel). A pista (estava fora do pais) elimina a possibilidade.", "e": "She can't be at work, it's Sunday.", "w": {"might": "so possibilidade, fraco demais para uma prova tao clara", "must": "afirmaria que ELE e o ladrao, contradiz a pista", "may": "idem possibilidade fraca"}}, "5": {"r": "SHOULD = conselho ou recomendacao. A pista \"you look terrible\" justifica o conselho.", "e": "You should rest. / You should drink more water.", "w": {"might": "so possibilidade", "could have": "seria sobre o passado", "would": "condicional, nao conselho direto"}}, "6": {"r": "MUSTN'T = proibicao (e proibido). DON'T HAVE TO = nao e necessario, mas e permitido. Pegadinha classica.", "e": "You mustn't smoke here. / You don't have to come, but you can.", "w": {"don't have to": "diz que nao precisa, mas aqui e proibido", "needn't": "nao precisa, tambem nao e proibicao", "shouldn't": "e so conselho contra, mais fraco que a proibicao"}}, "7": {"r": "DON'T HAVE TO = nao e obrigatorio (e opcional). Diferente de mustn't (proibido).", "e": "You don't have to wear a tie. / I don't have to work Sundays.", "w": {"mustn't": "seria proibido, mas a gravata e opcional", "can't": "nao e possivel/permitido, forte demais", "shouldn't": "aconselha contra, nao descreve opcionalidade"}}, "8": {"r": "SHOULD HAVE + particípio = algo que era certo fazer e nao foi feito (critica ou arrependimento).", "e": "I should have called you. / You should have listened.", "w": {"must": "teria sentido de deducao e a frase tem \"but I forgot\"", "can": "nao combina com HAVE told", "might": "so possibilidade, nao arrependimento"}}, "9": {"r": "MIGHT HAVE + particípio = possibilidade sobre o passado (talvez tenha perdido).", "e": "He might have missed it. / They might have forgotten.", "w": {"should": "seria obrigacao/critica", "ought": "precisa de \"to\" (ought to have)", "needn't": "nao precisava, nao e deducao"}}, "10": {"r": "COULD YOU...? e um pedido educado e muito comum. Might e raro e muito formal para pedir.", "e": "Could you help me? / Could you open the window?", "w": {"Might": "quase nunca usado para pedir assim", "Ought": "precisa de \"to\" e e conselho", "Must": "obrigacao, soaria como ordem"}}, "11": {"r": "Escala de certeza: can't / might-may-could (fraca) / must (forte) / is (fato). COULD marca possibilidade, a menor certeza entre as opcoes.", "e": "It could be Tom, but I'm not sure.", "w": {"It must be Tom.": "quase certeza", "It can't be Tom.": "certeza de que NAO e", "It is Tom.": "fato"}}}, "x_prep": {"0": {"r": "Interested IN + assunto. A preposicao vem fixa com o adjetivo.", "e": "I'm interested in music. / Are you interested in joining?", "w": {"on": "usado em \"keen on\", nao com interested", "at": "usado em \"good at\"", "about": "usa-se \"curious about\", nao interested"}}, "1": {"r": "Good AT + habilidade (good at maths, good at cooking).", "e": "She's good at singing.", "w": {"in": "nao se usa com good para habilidade", "on": "idem", "with": "usa-se \"good with\" para lidar com pessoas ou ferramentas (good with kids)"}}, "2": {"r": "ARRIVE AT + lugar pequeno ou ponto (airport, station, office). ARRIVE IN + cidade/pais.", "e": "We arrived at the hotel. / We arrived in Lisbon.", "w": {"in to": "nao existe com arrive", "to": "arrive nao leva to (isso e para get to, go to)", "on": "usado so em \"arrive on time/on Monday\""}}, "3": {"r": "AFRAID OF + coisa ou pessoa que causa medo.", "e": "I'm afraid of heights.", "w": {"from": "nao se usa", "about": "e para preocupacao em alguns casos, nao medo", "for": "nao combina"}}, "4": {"r": "ON + dias da semana e datas (on Monday, on May 5th).", "e": "See you on Friday.", "w": {"in": "meses, anos, estacoes", "at": "horas e pontos", "by": "ate/no maximo (by Monday = ate segunda)"}}, "5": {"r": "AT + hora exata (at 3 pm, at noon, at night).", "e": "The film starts at 8.", "w": {"on": "dias", "in": "partes do dia (in the morning), meses", "by": "ate esse horario"}}, "6": {"r": "IN + ano, mes, seculo, estacao.", "e": "In 2010. / In July. / In winter.", "w": {"on": "dia/data", "at": "hora", "since": "desde (pede um tempo verbal diferente)"}}, "7": {"r": "RESPONSIBLE FOR + algo/alguem.", "e": "She's responsible for the team.", "w": {"of": "nao se usa", "on": "nao se usa", "to": "usa-se \"responsible to\" para quem voce responde (responsible to the manager)"}}, "8": {"r": "DEPEND ON.", "e": "It depends on the weather.", "w": {"of": "erro comum de quem pensa em \"dependent of\"", "in": "nao", "from": "nao"}}, "9": {"r": "LOOK FORWARD TO + substantivo ou -ing. O \"to\" aqui e preposicao, por isso vem -ing.", "e": "I look forward to meeting you.", "w": {"for": "nao combina", "at": "nao", "on": "nao"}}, "10": {"r": "MARRIED TO + pessoa.", "e": "She's married to an architect.", "w": {"with": "erro comum por traducao de \"casada com\"", "by": "nao", "for": "nao"}}, "11": {"r": "WORRIED ABOUT + assunto.", "e": "I'm worried about the results.", "w": {"for": "usa-se \"worried for someone's safety\" em alguns casos, mas com exame use about", "of": "nao", "at": "nao"}}, "12": {"r": "PAY ATTENTION TO.", "e": "Pay attention to the road.", "w": {"at": "erro por traducao", "on": "nao", "for": "nao"}}, "13": {"r": "FOR + duracao (for five years, for two hours).", "e": "I've known him for ten years.", "w": {"since": "pede um ponto de partida (since 2015)", "from": "nao com presente perfeito", "during": "responde \"quando\", nao \"quanto tempo\""}}, "14": {"r": "SINCE + ponto de partida (since 2020, since Monday, since I was a kid).", "e": "I've worked here since March.", "w": {"for": "pede duracao (for 3 years)", "from": "nao se usa com presente perfeito", "in": "nao indica desde quando"}}, "15": {"r": "DIFFERENT FROM (britanico e padrao). Different TO tambem aparece no Reino Unido.", "e": "My phone is different from yours.", "w": {"than": "comum no americano, mas evite em estudo britanico", "of": "nao", "with": "nao"}}}, "x_tenses": {"0": {"r": "SINCE + ponto no tempo pede PRESENT PERFECT (have lived): comecou no passado e continua.", "e": "I've worked here since 2020.", "w": {"live": "presente simples, nao liga ao passado", "am living": "contínuo, nao combina com since", "lived": "passado simples, acabou"}}, "1": {"r": "\"Look!\" indica acao acontecendo agora: PRESENT CONTINUOUS (is raining).", "e": "It's raining, take an umbrella.", "w": {"rains": "hábito/fato geral", "has rained": "resultado ligado ao presente, sem a ideia de \"agora\"", "rained": "passado"}}, "2": {"r": "YESTERDAY = tempo terminado e especifico: PAST SIMPLE.", "e": "I lost it yesterday.", "w": {"has lost": "presente perfeito nao se usa com marcador de tempo passado", "loses": "presente", "was losing": "acao em andamento, nao o fato pontual"}}, "3": {"r": "PAST PERFECT (had + pp) = acao que veio ANTES de outra no passado (o filme comecou antes da chegada).", "e": "When I got there, he had left.", "w": {"started": "passado simples nao mostra a ordem", "has started": "presente perfeito", "was starting": "em andamento, nao concluida"}}, "4": {"r": "PAST CONTINUOUS (was watching) para acao longa interrompida por acao curta (rang, past simple).", "e": "I was cooking when she called.", "w": {"watched": "acao completa, nao em andamento", "have watched": "presente perfeito", "watch": "presente"}}, "5": {"r": "FUTURE CONTINUOUS (will be + -ing) = acao em andamento num momento futuro.", "e": "At 8 tonight I'll be studying.", "w": {"will lie": "acao pontual futura", "lie": "presente", "have lain": "presente perfeito"}}, "6": {"r": "PRESENT PERFECT + since = tempo ate agora.", "e": "I haven't heard from her since June.", "w": {"didn't see": "passado simples nao usa since assim", "don't see": "presente", "wasn't seeing": "nao natural"}}, "7": {"r": "HOW LONG + present perfect continuous (have been studying) = duracao ate agora.", "e": "How long have you been waiting?", "w": {"did study": "pergunta sobre passado terminado", "are studying": "presente", "do study": "presente simples"}}, "8": {"r": "USUALLY = habito, PRESENT SIMPLE. O \"but today\" contrasta com o continuo.", "e": "She usually walks, but today she's driving.", "w": {"is drinking": "continuo, nao e habito", "drank": "passado", "has drunk": "presente perfeito"}}, "9": {"r": "WILL = decisao no momento ou promessa.", "e": "I'll call you tonight.", "w": {"am going": "plano ja decidido, nao promessa instantanea", "have": "nao forma futuro", "would": "hipotetico"}}, "10": {"r": "Plano ja combinado/reservado = PRESENT CONTINUOUS com sentido de futuro.", "e": "We're flying out on Monday.", "w": {"go": "presente simples so para horarios fixos", "will go": "decisao na hora", "went": "passado"}}, "11": {"r": "REPORTED SPEECH: o tempo recua (is vira was).", "e": "She said she was tired.", "w": {"is": "nao recuou", "has been": "muda o sentido", "will be": "futuro, mudou a fala"}}}, "x_cond": {"0": {"r": "1o CONDICIONAL: if + presente simples, will + verbo. Situacao real e possivel.", "e": "If it rains, I'll stay home.", "w": {"would stay": "e 2o condicional (irreal)", "stayed": "passado nao combina", "had stayed": "3o condicional (passado)"}}, "1": {"r": "2o CONDICIONAL para conselho: If I were you, I would... (use WERE para todas as pessoas).", "e": "If I were you, I'd talk to him.", "w": {"am": "nao se usa em hipotese irreal", "was being": "nao natural", "will be": "e 1o condicional"}}, "2": {"r": "3o CONDICIONAL: if + past perfect, would have + particípio. Fala de passado que nao mudou.", "e": "If I had known, I would have told you.", "w": {"studied": "2o condicional", "studies": "presente", "would study": "nao pode ficar apos if"}}, "3": {"r": "2o CONDICIONAL: if + passado simples, would + verbo. Situacao improvavel ou imaginaria.", "e": "If I had a car, I would drive.", "w": {"will": "e do 1o condicional", "had": "nao e o verbo principal da resposta", "am going to": "nao e a estrutura do 2o"}}, "4": {"r": "UNLESS = if not. Combina com 1o condicional (presente + will).", "e": "Unless you leave now, you'll be late.", "w": {"would miss": "2o condicional", "missed": "passado", "miss": "falta o will"}}, "5": {"r": "ZERO CONDITIONAL: if + presente, presente. Fatos e verdades gerais.", "e": "If you heat ice, it melts.", "w": {"will boil": "1o condicional", "would boil": "2o", "boiled": "passado"}}, "6": {"r": "WISH + passado simples = desejo sobre o presente (queria ter, mas nao tenho).", "e": "I wish I knew the answer.", "w": {"have": "wish nao usa presente aqui", "would have": "nao", "will have": "nao"}}, "7": {"r": "WISH + past perfect = arrependimento sobre o passado.", "e": "I wish I had studied more.", "w": {"didn't send": "desejo sobre o presente", "wouldn't send": "wish would e para reclamar de outros", "haven't sent": "nao"}}}, "x_link": {"0": {"r": "HOWEVER = contraste entre frases (entre ponto e virgula/ virgula).", "e": "It was cold. However, we went out.", "w": {"therefore": "indica consequencia", "because": "indica causa", "so": "consequencia, nao contraste"}}, "1": {"r": "ALTHOUGH + sujeito + verbo = embora/apesar de que.", "e": "Although it was late, we kept going.", "w": {"Despite": "precisa de substantivo ou -ing", "Because": "causa, nao contraste", "So": "consequencia"}}, "2": {"r": "DESPITE + substantivo (the rain) ou -ing.", "e": "Despite the weather, we went.", "w": {"Although": "pede sujeito+verbo", "Because of": "causa", "However": "conector de frases"}}, "3": {"r": "BECAUSE + oracao = causa.", "e": "I stayed because I was ill.", "w": {"despite": "pede substantivo", "however": "contraste entre frases", "although": "contraste"}}, "4": {"r": "THEREFORE = consequencia (portanto).", "e": "He was ill. Therefore, he rested.", "w": {"Although": "contraste", "Despite": "contraste", "Unless": "condicao negativa"}}, "5": {"r": "WHEREAS = contraste entre dois fatos (formal, tambem em ingles britanico).", "e": "He is shy, whereas she is outgoing.", "w": {"because": "causa", "so that": "proposito", "unless": "condicao"}}, "6": {"r": "SO THAT + oracao = proposito (para que).", "e": "I left early so that I could catch the train.", "w": {"despite": "contraste", "however": "contraste", "whereas": "contraste"}}, "7": {"r": "IN SPITE OF + substantivo ou -ing (igual a despite).", "e": "In spite of being tired, he finished.", "w": {"Although": "pede sujeito+verbo", "However": "conector de frase", "Even": "nao forma contraste sozinho"}}}, "x_rel": {"0": {"r": "WHO = pessoa que e sujeito da oracao.", "e": "The man who called is my boss.", "w": {"which": "coisa", "whose": "posse", "whom": "objeto (more formal)"}}, "1": {"r": "WHICH ou THAT para coisas.", "e": "The car which I bought is red.", "w": {"who": "pessoa", "whose": "posse", "where": "lugar"}}, "2": {"r": "WHOSE = de quem (posse).", "e": "The girl whose bag I found is here.", "w": {"who": "nao indica posse", "which": "coisa", "whom": "objeto de pessoa"}}, "3": {"r": "WHERE = lugar.", "e": "The cafe where we met is closed.", "w": {"which": "precisaria de preposicao (in which)", "who": "pessoa", "whose": "posse"}}, "4": {"r": "Oracao NAO RESTRITIVA (com virgulas) usa WHICH, nunca that.", "e": "My phone, which is new, broke.", "w": {"that": "nao se usa com virgula", "who": "pessoa", "whom": "pessoa"}}}, "x_art": {"0": {"r": "AN antes de SOM de vogal (an elephant).", "e": "an apple, an hour", "w": {"a": "usa-se antes de som de consoante", "the": "especifico, e o animal e novo na frase", "-": "falta artigo"}}, "1": {"r": "THE com instrumentos musicais (play the piano).", "e": "She plays the guitar.", "w": {"a": "nao se usa aqui", "an": "nao", "-": "comum em americano informal, mas britanico usa the"}}, "2": {"r": "Sem artigo quando se fala de ideias gerais (life, love, music).", "e": "Life is hard. / Music relaxes me.", "w": {"The": "especifico", "A": "nao", "An": "nao"}}, "3": {"r": "AN antes de \"honest\" porque o H e mudo (som de vogal).", "e": "an hour, an honest man", "w": {"a": "h mudo pede an", "the": "nao especifico", "-": "falta artigo"}}, "4": {"r": "GO TO UNIVERSITY/SCHOOL sem artigo quando fala da atividade (estudar).", "e": "He goes to school every day.", "w": {"the": "sugere o predio especifico", "an": "nao", "a": "nao"}}}, "x_phr": {"0": {"r": "SWITCH OFF = desligar aparelho.", "e": "Switch off your phone.", "w": {"up": "nao", "in": "nao", "out": "nao"}}, "1": {"r": "FIGURE OUT = entender/descobrir.", "e": "I can't figure out the answer.", "w": {"up": "nao", "off": "nao", "in": "nao"}}, "2": {"r": "CALL OFF = cancelar.", "e": "They called off the match.", "w": {"out": "nao", "up": "nao", "in": "nao"}}, "3": {"r": "TAKE AFTER = parecer-se com alguem da familia.", "e": "He takes after his dad.", "w": {"over": "assumir", "up": "comecar hobby", "on": "contratar"}}, "4": {"r": "TURN DOWN = recusar.", "e": "She turned down the offer.", "w": {"off": "desligar", "up": "aparecer/aumentar", "in": "ir dormir ou entregar"}}, "5": {"r": "GIVE UP = desistir ou parar.", "e": "Don't give up!", "w": {"in": "ceder", "out": "distribuir", "off": "nao"}}, "6": {"r": "TAKE OFF = decolar (tambem tirar roupa).", "e": "The plane took off.", "w": {"over": "assumir", "out": "tirar", "up": "comecar hobby"}}, "7": {"r": "RUN OUT OF = ficar sem.", "e": "We ran out of time.", "w": {"off": "nao", "up": "nao", "over": "atropelar"}}, "8": {"r": "LOOK AFTER = cuidar de.", "e": "Can you look after my dog?", "w": {"for": "procurar", "up": "pesquisar", "into": "investigar"}}, "9": {"r": "LOOK FOR = procurar.", "e": "I'm looking for my wallet.", "w": {"after": "cuidar", "into": "investigar", "up": "pesquisar"}}, "10": {"r": "LOOK INTO = investigar.", "e": "They're looking into the problem.", "w": {"after": "cuidar", "for": "procurar", "out": "cuidado"}}, "11": {"r": "BREAK DOWN = quebrar ou desabar.", "e": "My car broke down.", "w": {"up": "terminar relacao", "off": "interromper", "in": "invadir"}}, "12": {"r": "PUT OFF = adiar.", "e": "Don't put off your homework.", "w": {"out": "apagar", "down": "anotar", "away": "guardar"}}, "13": {"r": "GET ON (WITH) = dar-se bem.", "e": "I get on well with her.", "w": {"off": "sair", "over": "superar", "in": "entrar"}}, "14": {"r": "PICK UP = buscar alguem de carro.", "e": "I'll pick you up at 8.", "w": {"on": "criticar", "off": "nao", "in": "nao"}}, "15": {"r": "HOLD ON = esperar um momento.", "e": "Hold on, please.", "w": {"off": "adiar", "up": "atrasar", "in": "nao"}}}};
+var DET3={"phrasal": {"0": {"r": "DRAW UP = redigir/preparar um documento formal (contrato, plano, lista).", "e": "The lawyer drew up the contract. / Let's draw up a plan.", "w": {"out": "draw out significa prolongar ou tirar dinheiro", "off": "nao forma sentido aqui", "in": "draw in = atrair/chegar (dias que encurtam)"}}, "1": {"r": "COME UP WITH = pensar em/criar uma ideia ou solucao. Sempre 3 palavras.", "e": "She came up with a great idea.", "w": {"out with": "nao existe com esse sentido", "up to": "chegar ate/ser capaz (what are you up to?)", "in with": "nao existe"}}, "2": {"r": "CATCH UP ON = por em dia algo atrasado (trabalho, sono, series).", "e": "I need to catch up on emails.", "w": {"up with": "alcancar alguem (catch up with Sam)", "on with": "nao existe", "in on": "nao existe"}}, "3": {"r": "RUN INTO = encontrar alguem por acaso (tambem bater em algo).", "e": "I ran into my teacher at the mall.", "w": {"onto": "nao forma esse phrasal", "over": "run over = atropelar", "in": "nao tem esse sentido"}}, "4": {"r": "GET ROUND TO (britanico) = finalmente achar tempo para fazer algo que vinha adiando. Seguido de -ing.", "e": "I never got round to painting the wall.", "w": {"around for": "nao existe", "over to": "passar a vez para alguem", "round for": "nao existe"}}, "5": {"r": "SORT OUT = resolver um problema ou organizar algo.", "e": "Let's sort out the problem.", "w": {"up": "sort up nao e usado", "in": "nao", "off": "nao"}}, "6": {"r": "REACH OUT (TO) = entrar em contato, oferecer ajuda ou procurar alguem.", "e": "I'll reach out to the client.", "w": {"over": "nao", "in": "nao", "up": "nao tem esse sentido"}}, "7": {"r": "PICK UP ON = perceber algo sutil, nao dito diretamente.", "e": "She picked up on his nervousness.", "w": {"over": "nao", "in": "nao", "at": "nao"}}, "8": {"r": "GET BACK TO = responder ou retornar o contato depois.", "e": "I'll get back to you tomorrow.", "w": {"over": "get over = superar", "round": "get round to = achar tempo", "up": "get up = levantar"}}, "9": {"r": "DRUM UP = conseguir apoio, clientes ou interesse com esforco.", "e": "We drummed up some new business.", "w": {"in": "nao", "over": "nao", "on": "nao"}}, "10": {"r": "FOLLOW UP (ON) = dar continuidade a algo ja iniciado (e-mail, reuniao, pedido).", "e": "I'll follow up on that email.", "w": {"over": "nao", "in": "nao", "through": "follow through = levar ate o fim"}}}, "expressoes": {"0": {"r": "BANG ON = exatamente certo, na mosca (informal britanico).", "e": "Your estimate was bang on.", "w": {"Muito caro": "nada a ver com a expressao", "Barulhento": "bang e barulho, mas bang on nao", "Atrasado": "nao"}}, "1": {"r": "AT A LOOSE END = sem nada planejado, com tempo livre e entediado.", "e": "I'm at a loose end this weekend.", "w": {"Sem dinheiro": "nao", "Muito ocupado": "e o oposto", "Perdido na rua": "nao e literal"}}, "2": {"r": "RUN OFF YOUR FEET = extremamente ocupado, correndo de um lado pro outro.", "e": "I'm run off my feet today.", "w": {"Correndo rapido": "e figurado, nao fisico", "Cansado de correr": "nao", "Com os pes doendo": "nao"}}, "3": {"r": "CHUFFED = muito contente, orgulhoso (informal britanico).", "e": "I'm chuffed with my results.", "w": {"Irritado": "e o oposto", "Envergonhado": "nao", "Com sono": "nao"}}, "4": {"r": "GIVE SOMEONE THE COLD SHOULDER = ignorar ou tratar com frieza de proposito.", "e": "She gave me the cold shoulder.", "w": {"Abracar": "oposto", "Ajudar": "oposto", "Cumprimentar": "oposto"}}}, "gramatica": {"0": {"r": "PRESENT CONTINUOUS: be + -ing para algo acontecendo agora (right now).", "e": "I'm working. / She is studying.", "w": {"have": "forma o presente perfeito (have worked)", "do": "auxiliar de pergunta/negacao", "did": "passado"}}, "1": {"r": "SINCE + ponto de partida (2023, Monday). FOR + duracao (3 years).", "e": "I've lived here since 2019 / for 5 years.", "w": {"for": "pede duracao", "from": "nao e usado com presente perfeito aqui", "at": "nao"}}, "2": {"r": "3a pessoa (she/he/it) no presente: DOESN'T + verbo base (sem -s).", "e": "She doesn't like coffee.", "w": {"don't": "so com I/you/we/they", "isn't": "pede -ing", "haven't": "pede particípio"}}, "3": {"r": "LOOK FORWARD TO + -ing, porque \"to\" aqui e preposicao.", "e": "I look forward to hearing from you.", "w": {"meet": "verbo base nao funciona depois de preposicao", "met": "passado", "will meet": "nao se usa depois de to"}}, "4": {"r": "Para intensificar comparativos use MUCH (much better, much cheaper). VERY nao se usa com comparativos.", "e": "It's much easier now.", "w": {"more": "more better e erro", "very": "very better e erro", "so": "so better e erro"}}}};for(var _d in DET3)DET[_d]=DET3[_d];
+function getDet(rid){var m=/^q-([a-z_]+)-(\d+)$/.exec(rid||"");return m&&DET[m[1]]?DET[m[1]][+m[2]]:null;}
+function showPop(q,mine){
+  var ov=document.createElement("div");ov.className="ov";
+  var ok=fillBlank(q.q,q.a).replace(/\s+([.,!?])/g,"$1"),no=fillBlank(q.q,mine).replace(/\s+([.,!?])/g,"$1");
+  var h="<div class='pop'><h3>Quase! Vamos entender</h3>"+
+   "<div class='sec bad'><b>SUA RESPOSTA</b>"+esc(mine)+" (errada)"+(no?"<br><span class='exb'>"+esc(no)+"</span>":"")+"</div>"+
+   "<div class='sec good'><b>RESPOSTA CERTA</b>"+esc(q.a)+(ok?"<br><span class='ex'>"+esc(ok)+"</span>":"")+"</div>";
+  var dt=getDet(q.rid);
+  if(dt&&dt.w&&dt.w[mine])h=h.replace("</div><div class='sec good'>","<br><i>Por que nao serve:</i> "+esc(dt.w[mine])+"</div><div class='sec good'>");
+  if(q.why)h+="<div class='sec'><b>POR QUE ESTA E A CERTA</b>"+esc(q.why)+(dt?"<br>"+esc(dt.r):"")+"</div>";
+  if(dt&&dt.e)h+="<div class='sec'><b>EXEMPLOS</b><span class='ex'>"+esc(dt.e)+"</span></div>";
+  var r=ruleFor(q.rid);if(r)h+="<div class='sec'><b>REGRA / USO</b>"+esc(r)+"</div>";
+  h+="<div class='sec'><b>DICA</b>Leia a frase certa em voz alta 2 vezes. Esta questao foi salva no Revision pra voce refazer.</div><button id='popok'>Entendi</button></div>";
+  ov.innerHTML=h;document.body.appendChild(ov);
+  document.getElementById("popok").onclick=function(){document.body.removeChild(ov);};
+}
+var SENTENCES=[
+ "I will draw up a proposal tomorrow",
+ "She came up with a brilliant name",
+ "I am catching up on my studies",
+ "I ran into an old friend yesterday",
+ "I will get round to it this weekend",
+ "Can we sort out the problem today",
+ "I will reach out to the client",
+ "He did not pick up on the hint",
+ "I will get back to you by Friday",
+ "We are drumming up new clients",
+ "I will follow up on the email",
+ "Your estimate was bang on",
+ "The match went ahead despite the rain",
+ "She has already finished her homework"
+];
+// ============ REVISAO (localStorage) ============
+function getWrong(){try{return JSON.parse(localStorage.getItem('wk_wrong')||'{}');}catch(e){return{};}}
+function setWrong(w){localStorage.setItem('wk_wrong',JSON.stringify(w));try{pushWrong();}catch(e){}}
+function addWrong(id,item){var w=getWrong();w[id]=item;setWrong(w);}
+function delWrong(id){var w=getWrong();delete w[id];setWrong(w);}
+// ============ SOM (Web Audio, sem arquivo) ============
+var _ac=null;
+function soundOn(){try{return localStorage.getItem('wk_sound')!=='off';}catch(e){return true;}}
+function toggleSound(){try{localStorage.setItem('wk_sound',soundOn()?'off':'on');}catch(e){}updSndBtn();}
+function updSndBtn(){var b=document.getElementById('sndbtn');if(b)b.textContent=soundOn()?'\u{1F50A} Som ligado':'\u{1F507} Som desligado';}
+function plim(){try{addPoint();}catch(e){}if(!soundOn())return;try{
+  if(!_ac)_ac=new (window.AudioContext||window.webkitAudioContext)();
+  if(_ac.state==='suspended')_ac.resume();
+  var t=_ac.currentTime;
+  [[987.77,0],[1318.51,0.08]].forEach(function(p){
+    var o=_ac.createOscillator(),g=_ac.createGain();
+    o.type='sine';o.frequency.value=p[0];
+    g.gain.setValueAtTime(0.0001,t+p[1]);
+    g.gain.exponentialRampToValueAtTime(0.10,t+p[1]+0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+p[1]+0.20);
+    o.connect(g);g.connect(_ac.destination);
+    o.start(t+p[1]);o.stop(t+p[1]+0.22);
+  });
+}catch(e){}}
+updSndBtn();
+// ============ UTILS ============
+var app=document.getElementById("app");
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+// ============ HOME ============
+function home(){
+  app.innerHTML="";
+  var nv=0;for(var k in ANKI_DATA.vocab)nv+=ANKI_DATA.vocab[k].length;
+  var nf=0;for(var k in ANKI_DATA.flip)nf+=ANKI_DATA.flip[k].length;
+  var mods=[
+   {ic:"\u{1F4DD}",t:"Vocabulary",d:(nv+12)+" palavras (Anki + C2)",fn:vocabHome},
+   {ic:"\u{1F4DA}",t:"Grammar",d:nf+" cards organizados por tema",fn:grammarHome},
+   {ic:"\u{1F3AF}",t:"Quizzes",d:"Phrasal verbs, expressoes, gramatica",fn:quizHome},
+   {ic:"\u{1F9F1}",t:"Sentence Building",d:SENTENCES.length+" frases pra montar",fn:sentenceStart},
+   {ic:"\u{1F504}",t:"Revision",d:"so o que voce errou",fn:revisionHome},
+   {ic:"\u{1F0CF}",t:"Anki",d:"todos os seus decks importados",fn:ankiHome},
+   {ic:"\u{1F3AF}",t:"Exercicios A1-B2",d:"2 niveis: A1-A2 e B1-B2",fn:levelsHome},
+   {ic:"\u{1F3C6}",t:"Top Students",d:"ranking dos alunos",fn:topHome},
+   {ic:"\u{1F464}",t:"Minha conta",d:"salvar progresso em qualquer aparelho",fn:accountHome}
+  ];
+  mods.forEach(function(m){
+    var d=document.createElement("div");d.className="card mod";
+    d.innerHTML="<div class='ic'>"+m.ic+"</div><div><h2>"+m.t+"</h2><p>"+m.d+"</p></div>";
+    d.onclick=m.fn;app.appendChild(d);
+  });
+}
+function backTo(fn,label){var b=document.createElement("span");b.className="backlink";b.textContent="< "+label;b.onclick=fn;return b;}
+// ============ MCQ ENGINE ============
+function runMCQ(title,items,backFn,backLabel,onRight){
+  var i=0,hits=0;var qs=shuffle(items.slice());
+  function step(){
+    if(i>=qs.length){
+      app.innerHTML="";
+      app.appendChild(backTo(backFn,backLabel));
+      var d=document.createElement("div");d.className="card";
+      d.innerHTML="<div class='score'>"+hits+" / "+qs.length+"</div>";
+      var again=document.createElement("button");again.className="btn";again.textContent="Refazer";
+      again.onclick=function(){runMCQ(title,items,backFn,backLabel,onRight);};
+      d.appendChild(again);app.appendChild(d);return;
+    }
+    var q=qs[i];
+    app.innerHTML="";
+    app.appendChild(backTo(backFn,backLabel));
+    var d=document.createElement("div");d.className="card";
+    d.innerHTML="<div class='prog'>"+title+" - "+(i+1)+" de "+qs.length+"</div><p class='q'>"+esc(q.q)+"</p><div class='opts' id='opts'></div><div class='fb' id='fb'></div>";
+    var nb=document.createElement("button");nb.className="btn";nb.textContent="Proxima";nb.style.display="none";
+    nb.onclick=function(){i++;step();};
+    var opts=shuffle([q.a].concat(q.opts));
+    var od=d.querySelector("#opts");
+    opts.forEach(function(o){
+      var b=document.createElement("button");b.textContent=o;
+      b.onclick=function(){
+        var bs=od.querySelectorAll("button");
+        for(var k=0;k<bs.length;k++){bs[k].disabled=true;if(bs[k].textContent===q.a)bs[k].className="right";}
+        var fb=d.querySelector("#fb");
+        if(o===q.a){hits++;plim();fb.innerHTML="<span class='ok'>Certo!</span>"+(q.why?"<span class='why'>"+esc(q.why)+"</span>":"");
+          if(q.rid){delWrong(q.rid);} if(onRight)onRight(q);}
+        else{b.className="wrong";showPop(q,o);fb.innerHTML="<span class='no'>Errado. Resposta: "+esc(q.a)+"</span>"+(q.why?"<span class='why'>"+esc(q.why)+"</span>":"");
+          if(q.rid)addWrong(q.rid,{kind:'mcq',q:q.q,a:q.a,opts:q.opts,why:q.why,rid:q.rid});}
+        nb.style.display="block";
+      };
+      od.appendChild(b);
+    });
+    d.appendChild(nb);app.appendChild(d);
+  }
+  step();
+}
+// formata a resposta do flashcard: primeira parte em destaque, resto embaixo
+function fmtCard(c){
+  var raw=c.b||c.full||c.a||"";var pt=c.f||"";
+  var ex="";var m=raw.match(/Example:\s*([\s\S]*)$/i);
+  if(m){ex=m[1].replace(/^["']|["']$/g,"");raw=raw.slice(0,m.index);}
+  else{var q=raw.match(/"([^"]{8,})"\s*\.?\s*$/);if(q){ex=q[1];raw=raw.slice(0,q.index);}}
+  var en=raw.split(/\s+-\s+|\s+\u2014\s+|\s*\(|\s+Use:/)[0].replace(/[:\s.]+$/,"");
+  if(c.b&&!m&&!ex){en=raw.trim();}
+  var ph=IPA[en.toLowerCase().replace(/^to /,"")]||"";
+  var h="<p class='l1'>"+esc(en)+"</p><p class='l2'>"+esc(pt)+"</p>";
+  if(ph)h+="<p class='l3'>"+esc(ph)+"</p>";
+  if(ex)h+="<p class='l4'>"+esc(ex)+"</p>";
+  return h;
+}
+// ============ FLIP ENGINE (grammar/anki) ============
+function runFlip(title,cards,backFn,backLabel){
+  var i=0,ok=0;var cs=shuffle(cards.slice());
+  function step(){
+    if(i>=cs.length){
+      app.innerHTML="";app.appendChild(backTo(backFn,backLabel));
+      var d=document.createElement("div");d.className="card";
+      d.innerHTML="<div class='score'>"+ok+" / "+cs.length+" lembrados</div>";
+      var again=document.createElement("button");again.className="btn";again.textContent="Refazer";
+      again.onclick=function(){runFlip(title,cards,backFn,backLabel);};
+      d.appendChild(again);app.appendChild(d);return;
+    }
+    var c=cs[i];var rid=c.rid||("flip-"+title+"-"+(c.f||"").slice(0,40));
+    app.innerHTML="";app.appendChild(backTo(backFn,backLabel));
+    var d=document.createElement("div");d.className="card";
+    d.innerHTML="<div class='prog'>"+title+" - "+(i+1)+" de "+cs.length+"</div>"+
+      "<div class='flash'><div class='flabel'>PERGUNTA</div><p class='ffront'>"+esc(c.f||"")+"</p></div>"+
+      "<div class='flipback' id='fb2'><div class='flabel'>RESPOSTA</div>"+fmtCard(c)+"</div>";
+    var show=document.createElement("button");show.className="btn";show.textContent="Mostrar resposta";
+    var half=document.createElement("div");half.className="half";
+    var good=document.createElement("button");good.className="btn";good.textContent="Lembrei";good.style.display="none";
+    var bad=document.createElement("button");bad.className="btn btn2";bad.textContent="Nao lembrei";bad.style.display="none";
+    show.onclick=function(){d.querySelector("#fb2").style.display="block";show.style.display="none";good.style.display="block";bad.style.display="block";};
+    good.onclick=function(){plim();delWrong(rid);i++;step();};
+    bad.onclick=function(){addWrong(rid,{kind:'flip',f:c.f,b:c.b,deck:title,rid:rid});i++;step();};
+    d.appendChild(show);half.appendChild(good);half.appendChild(bad);d.appendChild(half);
+    app.appendChild(d);
+  }
+  step();
+}
+// ============ CONTA + RANKING (Supabase free) ============
+var SB_URL="https://hgfplxsragxzpznvmave.supabase.co",SB_KEY="sb_publishable_lPT9WqBwpTVFhU2UBiT9LA_Ri0MQmEZ";
+var SB=null,ME=null,_pt=null,_pw=null;
+try{SB=window.supabase.createClient(SB_URL,SB_KEY);}catch(e){SB=null;}
+var PROMO=null; // {titulo,texto,link} -> preencher quando houver oferta real
+function promoHtml(){return PROMO?"<div class='card'><h3 style='margin:0 0 6px'>"+esc(PROMO.titulo)+"</h3><p style='margin:0 0 8px'>"+esc(PROMO.texto)+"</p><a style='color:#fff;font-weight:700' href='"+esc(PROMO.link)+"' target='_blank' rel='noopener'>Ver oferta</a></div>":"";}
+function addPoint(){if(!SB||!ME)return;ME.points++;clearTimeout(_pt);_pt=setTimeout(function(){SB.from('profiles').update({points:ME.points,updated_at:new Date().toISOString()}).eq('id',ME.id).then(function(){});},2000);}
+function pushWrong(){if(!SB||!ME)return;clearTimeout(_pw);_pw=setTimeout(function(){SB.from('progress').upsert({user_id:ME.id,wrong:getWrong(),updated_at:new Date().toISOString()}).then(function(){});},1500);}
+function loadMe(user,cb){
+  if(!user){ME=null;cb&&cb();return;}
+  SB.from('profiles').select('nickname,points').eq('id',user.id).maybeSingle().then(function(r){
+    var p=r.data;ME={id:user.id,email:user.email,nickname:p?p.nickname:(user.user_metadata&&user.user_metadata.nickname)||'aluno',points:p?p.points:0};
+    var ensure=p?Promise.resolve():SB.from('profiles').insert({id:user.id,nickname:ME.nickname,points:0});
+    ensure.then(function(){return SB.from('progress').select('wrong').eq('user_id',user.id).maybeSingle();}).then(function(r2){
+      var remote=(r2&&r2.data&&r2.data.wrong)||{};var loc=getWrong();for(var k in remote){if(!loc[k])loc[k]=remote[k];}
+      setWrong(loc);pushWrong();cb&&cb();
+    });
+  });
+}
+function accountHome(){
+  app.innerHTML="";app.appendChild(backTo(home,"Inicio"));
+  var d=document.createElement("div");d.className="card";
+  if(!SB){d.innerHTML="<p>Contas indisponiveis agora. Voce pode usar o quiz normalmente.</p>";app.appendChild(d);return;}
+  if(ME){
+    d.innerHTML="<h2 style='margin:0 0 6px'>Ola, "+esc(ME.nickname)+"</h2><p style='margin:0 0 10px'>Pontos: <b>"+ME.points+"</b>. Seu progresso e seus erros ficam salvos em qualquer aparelho.</p>"+
+     "<label style='display:block;margin:8px 0'><input type='checkbox' id='mk'> Quero receber ofertas e novidades por e-mail (posso sair quando quiser).</label>"+
+     "<p style='font-size:12px;opacity:.85'>Seu e-mail e privado: o ranking mostra so o apelido.</p><button class='btn' id='out'>Sair</button><div id='msg' class='fb'></div>";
+    app.appendChild(d);
+    SB.from('leads').select('user_id').eq('user_id',ME.id).maybeSingle().then(function(r){document.getElementById('mk').checked=!!(r.data);});
+    document.getElementById('mk').onchange=function(){var on=this.checked;
+      (on?SB.from('leads').upsert({user_id:ME.id,email:ME.email}):SB.from('leads').delete().eq('user_id',ME.id)).then(function(){document.getElementById('msg').textContent=on?'Inscrito nas novidades.':'Removido da lista.';});};
+    document.getElementById('out').onclick=function(){SB.auth.signOut().then(function(){ME=null;accountHome();});};
+    return;
+  }
+  d.innerHTML="<h2 style='margin:0 0 6px'>Entrar / Criar conta</h2><p style='margin:0 0 10px;font-size:14px'>Salve seu progresso e entre no ranking Top Students. Nao precisa de conta pra usar o quiz.</p>"+
+   "<input id='em' type='email' placeholder='seu e-mail' style='width:100%;padding:12px;border-radius:8px;border:0;margin:4px 0;font-size:16px'>"+
+   "<input id='pw' type='password' placeholder='senha (min. 6)' style='width:100%;padding:12px;border-radius:8px;border:0;margin:4px 0;font-size:16px'>"+
+   "<input id='nk' placeholder='apelido (aparece no ranking)' maxlength='20' style='width:100%;padding:12px;border-radius:8px;border:0;margin:4px 0;font-size:16px'>"+
+   "<label style='display:block;margin:8px 0;font-size:14px'><input type='checkbox' id='mk'> Quero receber ofertas e novidades por e-mail (opcional, posso sair quando quiser).</label>"+
+   "<button class='btn' id='su'>Criar conta</button><button class='btn btn2' id='si'>Ja tenho conta (entrar)</button><div id='msg' class='fb'></div>";
+  app.appendChild(d);
+  var msg=function(t){document.getElementById('msg').textContent=t;};
+  document.getElementById('su').onclick=function(){
+    var em=document.getElementById('em').value.trim(),pw=document.getElementById('pw').value,nk=document.getElementById('nk').value.trim(),mk=document.getElementById('mk').checked;
+    if(!em||pw.length<6||nk.length<2){msg('Preencha e-mail, senha (6+) e apelido (2+).');return;}
+    msg('Criando...');
+    SB.auth.signUp({email:em,password:pw,options:{data:{nickname:nk}}}).then(function(r){
+      if(r.error){msg('Erro: '+r.error.message);return;}
+      if(!r.data.session){msg('Conta criada. Entre com e-mail e senha.');return;}
+      loadMe(r.data.user,function(){ if(mk)SB.from('leads').upsert({user_id:ME.id,email:ME.email}).then(function(){accountHome();});else accountHome();});
+    });};
+  document.getElementById('si').onclick=function(){
+    var em=document.getElementById('em').value.trim(),pw=document.getElementById('pw').value;msg('Entrando...');
+    SB.auth.signInWithPassword({email:em,password:pw}).then(function(r){if(r.error){msg('Erro: '+r.error.message);return;}loadMe(r.data.user,accountHome);});};
+}
+function topHome(){
+  app.innerHTML="";app.appendChild(backTo(home,"Inicio"));
+  var d=document.createElement("div");d.className="card";d.innerHTML="<h2 style='margin:0 0 8px'>Top Students</h2><div id='tl'>Carregando...</div>";app.appendChild(d);
+  var pr=promoHtml();if(pr){var x=document.createElement("div");x.innerHTML=pr;app.appendChild(x.firstChild);}
+  if(!SB){document.getElementById('tl').textContent='Ranking indisponivel agora.';return;}
+  SB.from('profiles').select('nickname,points').order('points',{ascending:false}).limit(20).then(function(r){
+    var el=document.getElementById('tl');if(!r.data||!r.data.length){el.textContent='Ninguem no ranking ainda. Crie sua conta e seja o primeiro!';return;}
+    el.innerHTML=r.data.map(function(p,i){return "<div style='display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #3b5fc9'><span>"+(i+1)+". "+esc(p.nickname)+"</span><b>"+p.points+" pts</b></div>";}).join("");});
+}
+if(SB){
+  SB.auth.getSession().then(function(r){if(r.data&&r.data.session)loadMe(r.data.session.user);});
+  try{if(!sessionStorage.getItem('wk_v')){sessionStorage.setItem('wk_v','1');SB.from('visits').insert({anon_id:(localStorage.getItem('wk_aid')||(function(){var a=Math.random().toString(36).slice(2);localStorage.setItem('wk_aid',a);return a;})())}).then(function(){});}}catch(e){}
+}
+
+var LEVELS={a:{name:'Exercicios A1-A2 (iniciante)',items:[{"q": "My name ___ Ana.", "a": "is", "opts": ["are", "am", "be"], "why": "Com he/she/it/nome usamos IS."}, {"q": "They ___ from Brazil.", "a": "are", "opts": ["is", "am", "be"], "why": "They pede ARE."}, {"q": "I ___ a student.", "a": "am", "opts": ["is", "are", "be"], "why": "I pede AM."}, {"q": "She ___ coffee every morning.", "a": "drinks", "opts": ["drink", "drinking", "drank"], "why": "3a pessoa no presente: verbo + s."}, {"q": "___ you like pizza?", "a": "Do", "opts": ["Does", "Are", "Is"], "why": "Perguntas com you usam DO."}, {"q": "He ___ have a car.", "a": "doesn't", "opts": ["don't", "isn't", "not"], "why": "He/she/it + doesn't + verbo base."}, {"q": "There ___ two books on the table.", "a": "are", "opts": ["is", "am", "be"], "why": "Plural pede ARE."}, {"q": "I'm ___ home now.", "a": "at", "opts": ["in to", "on", "to"], "why": "at home = em casa."}, {"q": "My brother is ___ than me.", "a": "taller", "opts": ["tall", "more tall", "tallest"], "why": "Adjetivo curto: taller."}, {"q": "Yesterday I ___ to the cinema.", "a": "went", "opts": ["go", "goes", "going"], "why": "go no passado = went."}, {"q": "What time ___ you wake up?", "a": "do", "opts": ["are", "does", "is"], "why": "Pergunta no presente simples com you: do."}, {"q": "This is ___ apple.", "a": "an", "opts": ["a", "the", "some"], "why": "An antes de som de vogal."}]},b:{name:'Exercicios B1-B2 (intermediario)',items:[{"q": "If I ___ more time, I would travel more.", "a": "had", "opts": ["have", "will have", "would have"], "why": "2o condicional: if + passado."}, {"q": "I have lived here ___ 2018.", "a": "since", "opts": ["for", "from", "during"], "why": "since + ponto no tempo."}, {"q": "She suggested ___ a taxi.", "a": "taking", "opts": ["to take", "take", "took"], "why": "suggest + -ing."}, {"q": "The report ___ by the manager yesterday.", "a": "was written", "opts": ["wrote", "is written", "has write"], "why": "Voz passiva no passado: was + particípio."}, {"q": "I'm not used to ___ up early.", "a": "getting", "opts": ["get", "got", "gets"], "why": "be used to + -ing."}, {"q": "He asked me where I ___ .", "a": "lived", "opts": ["live", "do live", "am living"], "why": "Fala indireta: recuo de tempo."}, {"q": "You ___ better see a doctor.", "a": "had", "opts": ["have", "should", "would"], "why": "had better = e melhor voce."}, {"q": "By next year, I ___ my degree.", "a": "will have finished", "opts": ["will finish", "finish", "have finished"], "why": "Future perfect: ate la, ja terei terminado."}, {"q": "Despite ___ tired, she kept working.", "a": "being", "opts": ["to be", "be", "been"], "why": "despite + -ing."}, {"q": "I wish I ___ speak French.", "a": "could", "opts": ["can", "will", "would"], "why": "wish + could = queria conseguir."}, {"q": "The man ___ car was stolen called the police.", "a": "whose", "opts": ["who", "which", "whom"], "why": "whose = de quem."}, {"q": "I look forward to ___ from you.", "a": "hearing", "opts": ["hear", "heard", "to hear"], "why": "look forward to + -ing."}]}};
+
+function levelsHome(){
+  app.innerHTML="";app.appendChild(backTo(home,"Inicio"));
+  Object.keys(LEVELS).forEach(function(k){var qz=LEVELS[k];
+    var d=document.createElement("div");d.className="card mod sub";
+    d.innerHTML="<div><h2>"+qz.name+"</h2><p>"+qz.items.length+" perguntas</p></div>";
+    d.onclick=function(){var items=qz.items.map(function(c,i){return {q:c.q,a:c.a,opts:c.opts,why:c.why,rid:'q-lvl'+k+'-'+i};});runMCQ(qz.name,items,levelsHome,"Exercicios");};
+    app.appendChild(d);});
+}
+// menu lateral
+function openMenu(){
+  var ov=document.createElement("div");ov.className="ov";ov.style.justifyContent="flex-start";ov.style.alignItems="stretch";ov.style.padding="0";
+  var items=[["Inicio",home],["Exercicios A1-A2 / B1-B2",levelsHome],["Ranking (Top Students)",topHome],["Minha conta",accountHome],["Revision",revisionHome]];
+  var h="<div style='background:#000;border-right:2px solid #1d4ed8;width:78%;max-width:300px;padding:16px;overflow:auto'><h3 style='color:#fff;margin:0 0 12px'>Painel Ingl\u00eas Mestre</h3>";
+  ov.innerHTML=h+"</div>";var box=ov.firstChild;
+  items.forEach(function(it){var b=document.createElement("button");b.textContent=it[0];b.style.cssText="display:block;width:100%;text-align:left;padding:14px;margin:6px 0;border:0;border-radius:10px;background:#1d4ed8;color:#fff;font-size:16px;font-weight:700;cursor:pointer";b.onclick=function(){document.body.removeChild(ov);it[1]();};box.appendChild(b);});
+  ov.onclick=function(e){if(e.target===ov)document.body.removeChild(ov);};
+  document.body.appendChild(ov);
+}
+// splash + porta de entrada
+function splash(cb){
+  var sp=document.createElement("div");sp.id="splash";
+  sp.innerHTML="<div class='sp-in'><div class='sp-logo'>INGL\u00caS<br>MESTRE</div><div class='sp-sub'>Painel de estudos</div></div>";
+  document.body.appendChild(sp);
+  setTimeout(function(){sp.style.opacity="0";setTimeout(function(){document.body.removeChild(sp);cb&&cb();},500);},1900);
+}
+function gate(){
+  if(sessionStorage.getItem('wk_gate'))return;
+  var go=function(){
+    sessionStorage.setItem('wk_gate','1');
+    if(ME)return;
+    accountHome();
+    var g=document.createElement("div");g.className="card";
+    g.innerHTML="<p style='margin:0 0 8px'>Coloque seu e-mail e nome para acessar e salvar seu progresso.</p><button class='btn btn2' id='skipg'>Continuar sem conta</button>";
+    app.insertBefore(g,app.children[1]);
+    document.getElementById('skipg').onclick=function(){home();};
+  };
+  if(SB){SB.auth.getSession().then(function(r){if(r.data&&r.data.session){sessionStorage.setItem('wk_gate','1');}else go();});}
+}
+
+// ============ MODULES ============
+function vocabHome(){
+  app.innerHTML="";app.appendChild(backTo(home,"Inicio"));
+  var decks=[{key:'C2',name:'Nivel C2 (avancado)',cards:C2.map(function(c,i){return {q:c.q,a:c.a,opts:[],why:c.full,rid:'v-c2-'+i};})}];
+  Object.keys(ANKI_DATA.vocab).forEach(function(k){
+    decks.push({key:k,name:ANKI_DATA.names[k],cards:ANKI_DATA.vocab[k].map(function(c,i){
+      return {q:c.f,a:c.a,opts:[],why:c.full,rid:'v-'+k+'-'+i};})});
+  });
+  decks.forEach(function(dk){
+    var d=document.createElement("div");d.className="card mod sub";
+    d.innerHTML="<div><h2>"+dk.name+"</h2><p>"+dk.cards.length+" palavras</p></div>";
+    d.onclick=function(){
+      var pool=dk.cards.map(function(c){return c.a;});
+      var items=dk.cards.map(function(c){
+        var others=pool.filter(function(x){return x!==c.a;});
+        shuffle(others);
+        return {q:c.q,a:c.a,opts:others.slice(0,3),why:c.why,rid:c.rid};
+      });
+      runMCQ("Vocabulary: "+dk.name,items,vocabHome,"Vocabulary");
+    };
+    app.appendChild(d);
+  });
+}
+function grammarHome(){
+  app.innerHTML="";app.appendChild(backTo(home,"Inicio"));
+  var order=['phrasal','common','conditionals','linking','modals','relative','tenses','wordorder','erros'];
+  order.forEach(function(k){
+    var cards=ANKI_DATA.flip[k];if(!cards||!cards.length)return;
+    var d=document.createElement("div");d.className="card mod sub";
+    d.innerHTML="<div><h2>"+ANKI_DATA.names[k]+"</h2><p>"+cards.length+" cards</p></div>";
+    d.onclick=function(){runFlip("Grammar: "+ANKI_DATA.names[k],cards,grammarHome,"Grammar");};
+    app.appendChild(d);
+  });
+}
+function quizHome(){
+  app.innerHTML="";app.appendChild(backTo(home,"Inicio"));
+  Object.keys(QUIZZES).forEach(function(k){
+    var qz=QUIZZES[k];
+    var d=document.createElement("div");d.className="card mod sub";
+    d.innerHTML="<div><h2>"+qz.name+"</h2><p>"+qz.items.length+" perguntas</p></div>";
+    d.onclick=function(){
+      var items=qz.items.map(function(c,i){return {q:c.q,a:c.a,opts:c.opts,why:c.why,rid:'q-'+k+'-'+i};});
+      runMCQ(qz.name,items,quizHome,"Quizzes");
+    };
+    app.appendChild(d);
+  });
+}
+function ankiHome(){
+  app.innerHTML="";app.appendChild(backTo(home,"Inicio"));
+  var d0=document.createElement("div");d0.className="card";
+  d0.innerHTML="<p style='margin:0;font-size:13px;color:#666'>Importado do seu AnkiWeb hoje (09/12). Modo revisao: leia a frente, tente lembrar, mostre a resposta e marque.</p>";
+  app.appendChild(d0);
+  Object.keys(ANKI_DATA.names).forEach(function(k){
+    var cards=(ANKI_DATA.vocab[k]||ANKI_DATA.flip[k]);if(!cards||!cards.length)return;
+    var d=document.createElement("div");d.className="card mod sub";
+    d.innerHTML="<div><h2>"+ANKI_DATA.names[k]+"</h2><p>"+cards.length+" cards</p></div>";
+    d.onclick=function(){runFlip(ANKI_DATA.names[k],cards,ankiHome,"Anki");};
+    app.appendChild(d);
+  });
+}
+function revisionHome(){
+  app.innerHTML="";app.appendChild(backTo(home,"Inicio"));
+  var w=getWrong();var ids=Object.keys(w);
+  if(!ids.length){
+    var d=document.createElement("div");d.className="card";
+    d.innerHTML="<p style='margin:0'>Nada pra revisar ainda. Erre alguma questao ou marque 'Nao lembrei' que aparece aqui.</p>";
+    app.appendChild(d);return;
+  }
+  var mcqs=ids.filter(function(i){return w[i].kind==='mcq';});
+  var flips=ids.filter(function(i){return w[i].kind==='flip';});
+  if(mcqs.length){
+    var d=document.createElement("div");d.className="card mod sub";
+    d.innerHTML="<div><h2>Questoes erradas</h2><p>"+mcqs.length+" pra refazer</p></div>";
+    d.onclick=function(){
+      var items=mcqs.map(function(i){return w[i];});
+      runMCQ("Revision",items,revisionHome,"Revision");
+    };
+    app.appendChild(d);
+  }
+  if(flips.length){
+    var d2=document.createElement("div");d2.className="card mod sub";
+    d2.innerHTML="<div><h2>Cards que nao lembrou</h2><p>"+flips.length+" pra refazer</p></div>";
+    d2.onclick=function(){
+      runFlip("Revision",flips.map(function(i){return w[i];}),revisionHome,"Revision");
+    };
+    app.appendChild(d2);
+  }
+}
+// ============ SENTENCE BUILDING ============
+function sentenceStart(){
+  var idx=shuffle(SENTENCES.map(function(s,i){return i;}));
+  var cur=0,hits=0;
+  function step(){
+    if(cur>=idx.length){
+      app.innerHTML="";app.appendChild(backTo(home,"Inicio"));
+      var d=document.createElement("div");d.className="card";
+      d.innerHTML="<div class='score'>"+hits+" / "+idx.length+" frases</div>";
+      var again=document.createElement("button");again.className="btn";again.textContent="Refazer";
+      again.onclick=sentenceStart;d.appendChild(again);app.appendChild(d);return;
+    }
+    var sent=SENTENCES[idx[cur]];
+    var words=sent.split(" ");
+    var rid='s-'+idx[cur];
+    var tiles=shuffle(words.map(function(w,i){return {w:w,i:i};}));
+    var chosen=[];
+    app.innerHTML="";app.appendChild(backTo(home,"Inicio"));
+    var d=document.createElement("div");d.className="card";
+    d.innerHTML="<div class='prog'>Sentence Building - "+(cur+1)+" de "+idx.length+"</div>"+
+      "<p class='q'>Monte a frase na ordem certa:</p>"+
+      "<div class='built' id='built'></div><div class='tiles' id='tiles'></div><div class='fb' id='fb'></div>";
+    var built=d.querySelector("#built"),tl=d.querySelector("#tiles"),fb=d.querySelector("#fb");
+    var nb=document.createElement("button");nb.className="btn";nb.textContent="Proxima";nb.style.display="none";
+    nb.onclick=function(){cur++;step();};
+    function render(){
+      built.innerHTML="";
+      chosen.forEach(function(t,ci){
+        var s=document.createElement("span");s.textContent=t.w;
+        s.onclick=function(){if(fb.dataset.done)return;chosen.splice(ci,1);tiles.push(t);render();};
+        built.appendChild(s);
+      });
+      tl.innerHTML="";
+      tiles.forEach(function(t){
+        var b=document.createElement("button");b.textContent=t.w;
+        b.onclick=function(){if(fb.dataset.done)return;
+          chosen.push(t);tiles=tiles.filter(function(x){return x!==t;});render();check();};
+        tl.appendChild(b);
+      });
+    }
+    function check(){
+      if(chosen.length!==words.length)return;
+      var ans=chosen.map(function(t){return t.w;}).join(" ");
+      fb.dataset.done="1";
+      if(ans===sent){hits++;plim();delWrong(rid);fb.innerHTML="<span class='ok'>Certo!</span>";}
+      else{fb.innerHTML="<span class='no'>Quase! O certo:</span><span class='why'>"+esc(sent)+"</span>";
+        addWrong(rid,{kind:'flip',f:"Monte: (frase embaralhada)",b:sent,deck:'Sentence Building',rid:rid});}
+      nb.style.display="block";
+    }
+    render();d.appendChild(nb);app.appendChild(d);
+  }
+  step();
+}
+home();splash(gate);
+</script>
+</body>
+</html>
